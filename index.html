@@ -59,34 +59,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Naam Jap Counter kya hai aur yeh kaise kaam karta hai?",
+            "name": "Naam Jap Counter का उपयोग कैसे करें?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Naam Jap Counter ek digital tool hai jo aapko mantra ya bhagwan ke naam ka jap ginnay mein madad karta hai. Is Digital Jap Mala mein 108 interactive beads hain, aur har click ya Spacebar press par ek jap count hota hai."
+              "text": "सबसे पहले अपना मंत्र चुनें या लिखें, फिर “जप करें” बटन दबाएँ, किसी bead पर क्लिक करें या कीबोर्ड पर Spacebar दबाएँ। हर प्रयास पर आपका जप count बढ़ता है।"
             }
           },
           {
             "@type": "Question",
-            "name": "Ek mala mein kitne beads hote hain aur mala kab poori hoti hai?",
+            "name": "108 beads पूरी होने पर क्या होता है?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Paramparik aur is Digital Jap Mala mein ek mala 108 beads ki hoti hai. Jab 108 jap poore ho jaate hain, to ek mala poori maani jaati hai aur agli mala shuru ho jaati hai."
+              "text": "108 जप पूरे होते ही एक माला पूर्ण मानी जाती है, “पूर्ण माला / Malas” की संख्या बढ़ती है, और माला काउंटर नई माला के लिए आगे बढ़ जाता है।"
             }
           },
           {
             "@type": "Question",
-            "name": "Kya main is Naam Jap Counter par Radha Naam aur Ram Naam jap kar sakta hoon?",
+            "name": "क्या इसमें Radha Naam Jap या Ram Naam Jap के लिए अलग सेटिंग है?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Haan, aap preset mantron se Radha Naam, Ram Naam ya anya mantra chun sakte hain ya apna custom mantra/naam darj karke jap kar sakte hain."
+              "text": "आप मंत्र सेक्शन में जाकर “राधे राधे” चुन सकते हैं या “राम नाम” / “श्री राम” जैसा कोई भी नाम या मंत्र लिखकर Apply Mantra कर सकते हैं।"
             }
           },
           {
             "@type": "Question",
-            "name": "Kya mera jap count aur daily target browser mein save rehta hai?",
+            "name": "क्या मेरा जप डेटा और daily target सेव रहता है?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Haan, aapka aaj ka jap count, lifetime total, target aur settings aapke apne browser ke localStorage mein save rehte hain."
+              "text": "हाँ, आपका आज का जप, कुल जीवन जप, लक्ष्य और ध्वनि/थीम सेटिंग्स आपके ब्राउज़र के localStorage में स्वतः सेव हो जाते हैं।"
             }
           }
         ]
@@ -508,9 +508,16 @@
     /* SVG Bead styles */
     .bead {
       cursor: pointer;
+      outline: none;
       transition: transform 0.2s ease, filter 0.25s ease;
       transform-box: fill-box;
       transform-origin: center;
+    }
+
+    .bead:focus-visible {
+      stroke: var(--gold-light);
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 6px var(--saffron-glow));
     }
 
     .bead.active-bead {
@@ -1281,8 +1288,8 @@
 
     @media (max-width: 480px) {
       .temple-card {
-        padding: 1.2rem 1rem
-}
+        padding: 1.2rem 1rem;
+      }
       .mantra-banner::before,
       .mantra-banner::after {
         display: none;
@@ -1414,7 +1421,7 @@
           <button id="resetBtn" class="btn-outline danger" type="button">↺ Reset</button>
         </div>
 
-        <p class="keyboard-hint">Tip: Click any bead, tap the button, or press <span class="kbd">Space</span></p>
+        <p class="keyboard-hint">Tip: Click or focus any bead, tap the button, or press <span class="kbd">Space</span></p>
       </div>
     </main>
 
@@ -1806,11 +1813,21 @@
           circle.setAttribute("fill", "url(#beadPendingGrad)");
           circle.setAttribute("stroke", "rgba(112, 40, 32, 0.25)");
           circle.setAttribute("stroke-width", "0.6");
+          circle.setAttribute("tabindex", "0");
+          circle.setAttribute("role", "button");
+          circle.setAttribute("aria-label", `Bead ${i + 1} of 108 — Count jap`);
           circle.classList.add("bead");
           circle.dataset.index = String(i);
 
-          // Clicking any bead counts one jap
+          // Clicking or pressing Enter/Space on any bead counts one jap
           circle.addEventListener("click", () => incrementJap());
+          circle.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " " || e.code === "Space") {
+              e.preventDefault();
+              e.stopPropagation();
+              incrementJap();
+            }
+          });
 
           el.beadsGroup.appendChild(circle);
           beadElements.push(circle);
@@ -1870,8 +1887,10 @@
         beadElements.forEach((bead, idx) => {
           const isCompleted = idx < currentBeadCount;
           const isActive = idx === currentBeadCount;
+          const statusLabel = isCompleted ? "completed" : isActive ? "active" : "pending";
 
           bead.setAttribute("fill", isCompleted ? "url(#beadDoneGrad)" : "url(#beadPendingGrad)");
+          bead.setAttribute("aria-label", `Bead ${idx + 1} of 108 (${statusLabel}) — Count jap`);
           bead.classList.toggle("active-bead", isActive);
         });
 
@@ -1951,9 +1970,14 @@
       }
 
       function setTarget(value) {
-        const num = parseInt(value, 10);
-        if (!Number.isFinite(num) || num < 1) {
-          showToast("Please enter a valid target number (≥ 1).");
+        const trimmed = String(value ?? "").trim();
+        if (!/^\d+$/.test(trimmed)) {
+          showToast("Please enter a valid target between 1 and 108,000.");
+          return;
+        }
+        const num = Number(trimmed);
+        if (!Number.isFinite(num) || num < 1 || num > 108000) {
+          showToast("Target must be between 1 and 108,000.");
           return;
         }
         state.target = num;
@@ -1982,10 +2006,20 @@
       el.japCountBtn.addEventListener("click", incrementJap);
       el.undoBtn.addEventListener("click", undoJap);
 
-      // Keyboard Spacebar support (ignored while typing in inputs)
+      // Keyboard Spacebar support (ignored while typing in inputs or on focused beads/buttons)
       document.addEventListener("keydown", (e) => {
-        const tag = document.activeElement ? document.activeElement.tagName : "";
-        if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && !el.resetModal.classList.contains("open")) {
+        const active = document.activeElement;
+        const tag = active ? active.tagName : "";
+        const isBead = active && active.classList && active.classList.contains("bead");
+        if (
+          e.code === "Space" &&
+          tag !== "INPUT" &&
+          tag !== "TEXTAREA" &&
+          tag !== "BUTTON" &&
+          tag !== "SUMMARY" &&
+          !isBead &&
+          !el.resetModal.classList.contains("open")
+        ) {
           e.preventDefault();
           incrementJap();
         }
