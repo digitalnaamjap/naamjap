@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://exopizza30-design.github.io/naamjap/sitemap.xml
+Sitemap: https://digitalnaamjap.github.io/naamjap/sitemap.xml
