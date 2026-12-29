@@ -1282,3 +1282,779 @@
     @media (max-width: 480px) {
       .temple-card {
         padding: 1.2rem 1rem
+}
+      .mantra-banner::before,
+      .mantra-banner::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-counter" class="skip-link">मुख्य जप काउंटर पर जाएं</a>
+  <div class="temple-ribbon"></div>
+
+  <div class="container">
+    <!-- 1. HERO SECTION -->
+    <header class="hero">
+      <div class="hero-controls">
+        <button id="topSoundBtn" class="icon-pill-btn" type="button" aria-label="Toggle Sound">
+          <span id="topSoundIcon">🔔</span>
+          <span id="topSoundLabel">Sound On</span>
+        </button>
+        <button id="topThemeBtn" class="icon-pill-btn" type="button" aria-label="Toggle Dark Temple Mode">
+          <span id="topThemeIcon">🪔</span>
+          <span id="topThemeLabel">Dark Temple</span>
+        </button>
+      </div>
+
+      <!-- Ornate Temple Lotus / Kalash Emblem SVG -->
+      <svg class="hero-arch-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Traditional Temple Lotus Emblem">
+        <path d="M32 6C28 16 20 20 20 30C20 37 25.5 42 32 42C38.5 42 44 37 44 30C44 20 36 16 32 6Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 32C16 25 22 25 26 32C24 38 18 42 12 32Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M52 32C48 25 42 25 38 32C40 38 46 42 52 32Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 46C22 44 42 44 48 46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 52C26 50.5 38 50.5 42 52" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="32" cy="28" r="4" fill="currentColor"/>
+      </svg>
+
+      <h1 class="hero-title-hi">डिजिटल जाप माला — Naam Jap Counter</h1>
+      <p class="hero-title-en">Digital Jap Mala</p>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span>ॐ</span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="hero-subtitle">शांति, ध्यान और भक्ति के साथ नित्य नाम जप</p>
+
+      <nav class="seo-nav" aria-label="Section Navigation">
+        <a href="#main-counter">108 Beads Mala</a>
+        <a href="#target-heading">Daily Target</a>
+        <a href="#guide-heading">Naam Jap Guide</a>
+        <a href="#faq-heading">FAQ</a>
+      </nav>
+    </header>
+
+    <!-- 2. ACTIVE MANTRA NAME DISPLAY -->
+    <section class="mantra-banner" aria-live="polite">
+      <div class="mantra-label">Current Sacred Mantra • वर्तमान मंत्र</div>
+      <div id="activeMantraDisplay" class="mantra-active-text">ॐ नमः शिवाय</div>
+    </section>
+
+    <!-- 3 & 4. INTERACTIVE 108-BEAD MALA & LARGE COUNTER BUTTON -->
+    <main id="main-counter" class="temple-card mala-stage">
+      <div id="malaWrapper" class="mala-wrapper">
+        <svg id="malaSvg" viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 108 Bead Jap Mala">
+          <defs>
+            <!-- Pending Bead 3D Gradient -->
+            <radialGradient id="beadPendingGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" style="stop-color: var(--bead-pending-1);" />
+              <stop offset="55%" style="stop-color: var(--bead-pending-2);" />
+              <stop offset="100%" style="stop-color: var(--bead-pending-3);" />
+            </radialGradient>
+
+            <!-- Completed Bead 3D Golden/Saffron Gradient -->
+            <radialGradient id="beadDoneGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" style="stop-color: var(--bead-done-1);" />
+              <stop offset="55%" style="stop-color: var(--bead-done-2);" />
+              <stop offset="100%" style="stop-color: var(--bead-done-3);" />
+            </radialGradient>
+
+            <!-- Sumeru (Guru) Bead Gradient -->
+            <radialGradient id="sumeruGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FCEBB6" />
+              <stop offset="48%" stop-color="#C9A34E" />
+              <stop offset="100%" stop-color="#702820" />
+            </radialGradient>
+          </defs>
+
+          <!-- Inner sacred mandala ring -->
+          <circle cx="230" cy="230" r="158" fill="none" stroke="var(--gold)" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 6" />
+          <!-- Mala thread -->
+          <circle id="malaThread" cx="230" cy="230" r="185" fill="none" stroke="var(--bead-thread)" stroke-width="2.2" stroke-opacity="0.65" />
+
+          <!-- Dynamic 108 beads inserted here by JS -->
+          <g id="beadsGroup"></g>
+
+          <!-- Sumeru (Guru) Bead at Top -->
+          <g id="sumeruBead" transform="translate(230, 45)">
+            <!-- Golden Crown / Tassel Stem -->
+            <path d="M-7 -20 L0 -32 L7 -20 Z" fill="#C9A34E" stroke="#702820" stroke-width="1" />
+            <circle cx="0" cy="-34" r="3" fill="#E8CF87" />
+            <circle cx="0" cy="-2" r="13.5" fill="url(#sumeruGrad)" stroke="#E8CF87" stroke-width="1.5" />
+            <circle cx="0" cy="-2" r="5" fill="#702820" fill-opacity="0.55" />
+          </g>
+        </svg>
+
+        <!-- Center Readout -->
+        <div class="mala-center">
+          <div class="mala-center-om">ॐ</div>
+          <div id="centerBeadCount" class="mala-center-count">0</div>
+          <div class="mala-center-sub"><span id="centerBeadDenom">/ 108</span> BEADS</div>
+          <div id="centerMalaBadge" class="mala-center-badge">Mala #1</div>
+        </div>
+      </div>
+
+      <!-- Quick Readout Pills -->
+      <div class="quick-metrics">
+        <div class="metric-pill">कुल जप / Total: <strong id="pillTotalToday">0</strong></div>
+        <div class="metric-pill">पूर्ण माला / Malas: <strong id="pillMalasToday">0</strong></div>
+        <div class="metric-pill">शेष मनके / Remaining: <strong id="pillRemaining">108</strong></div>
+      </div>
+
+      <!-- Large Tactile Jap Button & Controls -->
+      <div class="counter-actions">
+        <button id="japCountBtn" class="jap-btn" type="button">
+          <span class="jap-btn-hi">जप करें</span>
+          <span class="jap-btn-en">Tap to Count (+1)</span>
+        </button>
+
+        <div class="secondary-actions">
+          <button id="undoBtn" class="btn-outline" type="button">↩ Undo Last</button>
+          <button id="resetBtn" class="btn-outline danger" type="button">↺ Reset</button>
+        </div>
+
+        <p class="keyboard-hint">Tip: Click any bead, tap the button, or press <span class="kbd">Space</span></p>
+      </div>
+    </main>
+
+    <!-- 5. PROGRESS & TARGET SECTION -->
+    <section class="temple-card" aria-labelledby="target-heading">
+      <div class="section-heading">
+        <h2 id="target-heading">दैनिक जप लक्ष्य</h2>
+        <span class="en">Daily Target &amp; Progress</span>
+      </div>
+
+      <div class="target-chips">
+        <button class="chip-btn" data-target="108" type="button">108 (1 Mala)</button>
+        <button class="chip-btn" data-target="216" type="button">216 (2 Malas)</button>
+        <button class="chip-btn" data-target="1008" type="button">1008</button>
+      </div>
+
+      <div class="custom-target-row">
+        <input id="customTargetInput" class="temple-input" type="number" min="1" max="108000" placeholder="Custom target (e.g. 540)" aria-label="Custom target" />
+        <button id="setCustomTargetBtn" class="btn-primary-sm" type="button">Set Target</button>
+      </div>
+
+      <div class="progress-meta">
+        <span id="progressText">0 / 108 जप पूर्ण</span>
+        <span id="progressPct" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="goalBanner" class="goal-banner">
+        🙏 साधु! आपका आज का जप लक्ष्य पूर्ण हुआ। (Daily Target Completed!)
+      </div>
+    </section>
+
+    <!-- 6. DAILY & LIFETIME STATISTICS -->
+    <section class="temple-card" aria-labelledby="stats-heading">
+      <div class="section-heading">
+        <h2 id="stats-heading">जप सांख्यिकी</h2>
+        <span class="en">Daily &amp; Lifetime Statistics</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statTodayJaps" class="stat-value">0</div>
+          <div class="stat-label-hi">आज का जप</div>
+          <div class="stat-label-en">Today's Japs</div>
+        </div>
+        <div class="stat-box">
+          <div id="statTodayMalas" class="stat-value">0</div>
+          <div class="stat-label-hi">आज की माला</div>
+          <div class="stat-label-en">Today's Malas</div>
+        </div>
+        <div class="stat-box">
+          <div id="statRemaining" class="stat-value">108</div>
+          <div class="stat-label-hi">शेष मनके</div>
+          <div class="stat-label-en">Remaining Beads</div>
+        </div>
+        <div class="stat-box">
+          <div id="statLifetimeJaps" class="stat-value">0</div>
+          <div class="stat-label-hi">कुल जीवन जप</div>
+          <div class="stat-label-en">Lifetime Total</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS & MANTRA SELECTION -->
+    <section class="temple-card" aria-labelledby="settings-heading">
+      <div class="section-heading">
+        <h2 id="settings-heading">मंत्र एवं सेटिंग्स</h2>
+        <span class="en">Mantra &amp; Temple Settings</span>
+      </div>
+
+      <div class="mantra-input-group">
+        <input id="mantraInput" class="temple-input" type="text" maxlength="80" placeholder="अपना मंत्र या नाम लिखें (Enter your mantra)..." aria-label="Custom mantra" />
+        <button id="saveMantraBtn" class="btn-primary-sm" type="button">Apply Mantra</button>
+      </div>
+
+      <div class="mantra-chips" id="mantraPresets">
+        <button class="mantra-chip" data-mantra="ॐ नमः शिवाय" type="button">ॐ नमः शिवाय</button>
+        <button class="mantra-chip" data-mantra="हरे कृष्ण हरे राम" type="button">हरे कृष्ण हरे राम</button>
+        <button class="mantra-chip" data-mantra="ॐ श्री गणेशाय नमः" type="button">ॐ श्री गणेशाय नमः</button>
+        <button class="mantra-chip" data-mantra="राधे राधे" type="button">राधे राधे</button>
+        <button class="mantra-chip" data-mantra="गायत्री मंत्र" type="button">गायत्री मंत्र</button>
+        <button class="mantra-chip" data-mantra="ॐ नमो भगवते वासुदेवाय" type="button">ॐ नमो भगवते वासुदेवाय</button>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>ध्वनि प्रभाव / Gentle Bead &amp; Bell Sound</strong>
+            <span>Synthesized wooden bead click &amp; temple bell chime</span>
+          </div>
+          <label class="switch" aria-label="Toggle Sound">
+            <input id="soundToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>डार्क टेम्पल मोड / Dark Temple Mode</strong>
+            <span>Peaceful obsidian &amp; glowing antique gold night theme</span>
+          </div>
+          <label class="switch" aria-label="Toggle Dark Temple Mode">
+            <input id="themeToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7B. HELPFUL HINDI CONTENT GUIDE -->
+    <section class="temple-card" aria-labelledby="guide-heading">
+      <div class="section-heading">
+        <h2 id="guide-heading">नाम जप काउंटर एवं डिजिटल जप माला मार्गदर्शिका</h2>
+        <span class="en">Naam Jap Counter &amp; Digital Jap Mala Guide</span>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-article">
+          <h3>Naam Jap Counter क्या है?</h3>
+          <p>Naam Jap Counter एक सरल डिजिटल साधन है जिसकी मदद से आप बिना गिनती भूले अपने इष्ट मंत्र या भगवान के नाम का निरंतर जप कर सकते हैं। यह पारंपरिक माला के अनुभव को मोबाइल और डेस्कटॉप ब्राउज़र पर सुविधाजनक बनाता है।</p>
+        </article>
+
+        <article class="guide-article">
+          <h3>Digital Jap Mala और 108 Beads का महत्व</h3>
+          <p>इस Digital Jap Mala में कुल 108 beads दी गई हैं। हर एक जप पर अगला मनका सक्रिय होता है और पूर्ण मनके सुनहरे रंग में बदल जाते हैं। 108 जप पूरे होते ही एक माला पूर्ण हो जाती है और हल्की घंटी की ध्वनि के साथ नई माला शुरू होती है।</p>
+        </article>
+
+        <article class="guide-article">
+          <h3>Radha Naam Jap और Ram Naam Jap</h3>
+          <p>यदि आप Radha Naam Jap Counter या Ram Naam Jap Counter के रूप में इसका उपयोग करना चाहते हैं, तो आप मंत्र सेटिंग्स से “राधे राधे” या अपना पसंदीदा नाम/मंत्र चुन सकते हैं। इससे ध्यान केंद्रित रखकर नियमित नाम स्मरण करना आसान हो जाता है।</p>
+        </article>
+
+        <article class="guide-article">
+          <h3>Daily Jap Target और मोबाइल पर उपयोग</h3>
+          <p>आप अपना daily jap target 108, 216, 1008 या किसी कस्टम संख्या पर सेट कर सकते हैं। मोबाइल फोन या कंप्यूटर पर सीधे बटन दबाकर, मनके पर क्लिक करके या Spacebar से जप गिनें; आपकी प्रगति और आँकड़े आपके ब्राउज़र में सुरक्षित रहते हैं।</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7C. FREQUENTLY ASKED QUESTIONS (FAQ) -->
+    <section class="temple-card" aria-labelledby="faq-heading">
+      <div class="section-heading">
+        <h2 id="faq-heading">अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
+        <span class="en">Frequently Asked Questions</span>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Naam Jap Counter का उपयोग कैसे करें?</summary>
+          <p>सबसे पहले अपना मंत्र चुनें या लिखें, फिर “जप करें” बटन दबाएँ, किसी bead पर क्लिक करें या कीबोर्ड पर Spacebar दबाएँ। हर प्रयास पर आपका जप count बढ़ता है।</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>108 beads पूरी होने पर क्या होता है?</summary>
+          <p>108 जप पूरे होते ही एक माला पूर्ण मानी जाती है, “पूर्ण माला / Malas” की संख्या बढ़ती है, और माला काउंटर नई माला के लिए आगे बढ़ जाता है।</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>क्या इसमें Radha Naam Jap या Ram Naam Jap के लिए अलग सेटिंग है?</summary>
+          <p>आप मंत्र सेक्शन में जाकर “राधे राधे” चुन सकते हैं या “राम नाम” / “श्री राम” जैसा कोई भी नाम या मंत्र लिखकर Apply Mantra कर सकते हैं।</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>क्या मेरा जप डेटा और daily target सेव रहता है?</summary>
+          <p>हाँ, आपका आज का जप, कुल जीवन जप, लक्ष्य और ध्वनि/थीम सेटिंग्स आपके ब्राउज़र के localStorage में स्वतः सेव हो जाते हैं।</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer>
+      <div class="shanti">ॐ शान्तिः शान्तिः शान्तिः</div>
+      <p>Digital Jap Mala • All progress is saved privately on your device.</p>
+      <div class="footer-links">
+        <a href="#main-counter">काउंटर</a>
+        <a href="#target-heading">दैनिक लक्ष्य</a>
+        <a href="#guide-heading">मार्गदर्शिका</a>
+        <a href="#faq-heading">FAQ</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <h3 id="resetModalTitle">रीसेट पुष्टि / Reset Counter</h3>
+      <p>Choose whether to reset only today's session or clear all lifetime jap records as well.</p>
+      <div class="modal-buttons">
+        <button id="resetTodayConfirm" class="modal-btn warn" type="button">Reset Today's Session Only</button>
+        <button id="resetAllConfirm" class="modal-btn" type="button">Reset All Lifetime Data</button>
+        <button id="resetCancel" class="modal-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. CONSTANTS, STATE & LOCAL STORAGE
+         ====================================================================== */
+      const STORAGE_KEY = "digital_jap_mala_v1";
+      const BEADS_PER_MALA = 108;
+
+      const getTodayKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      };
+
+      const defaultState = {
+        date: getTodayKey(),
+        mantra: "ॐ नमः शिवाय",
+        target: 108,
+        todayCount: 0,
+        lifetimeCount: 0,
+        soundEnabled: true,
+        darkMode: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          const today = getTodayKey();
+          const state = { ...defaultState, ...parsed };
+          // Automatically roll over today's session on a new calendar day while keeping lifetimeCount
+          if (state.date !== today) {
+            state.date = today;
+            state.todayCount = 0;
+          }
+          return state;
+        } catch (err) {
+          return { ...defaultState };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      /* ======================================================================
+         2. WEB AUDIO API (NO EXTERNAL AUDIO FILES)
+         ====================================================================== */
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      // Gentle wooden bead click sound
+      function playBeadClick() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      // Soft resonant temple bell chime when completing 108 beads
+      function playTempleBell() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const freqs = [528, 1056, 1584];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+
+          const peak = idx === 0 ? 0.18 : 0.06 / idx;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.4 - idx * 0.45);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.5);
+        });
+      }
+
+      /* ======================================================================
+         3. DOM REFERENCES
+         ====================================================================== */
+      const el = {
+        beadsGroup: document.getElementById("beadsGroup"),
+        malaWrapper: document.getElementById("malaWrapper"),
+        centerBeadCount: document.getElementById("centerBeadCount"),
+        centerMalaBadge: document.getElementById("centerMalaBadge"),
+        pillTotalToday: document.getElementById("pillTotalToday"),
+        pillMalasToday: document.getElementById("pillMalasToday"),
+        pillRemaining: document.getElementById("pillRemaining"),
+        japCountBtn: document.getElementById("japCountBtn"),
+        undoBtn: document.getElementById("undoBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        activeMantraDisplay: document.getElementById("activeMantraDisplay"),
+        mantraInput: document.getElementById("mantraInput"),
+        saveMantraBtn: document.getElementById("saveMantraBtn"),
+        mantraChips: document.querySelectorAll(".mantra-chip"),
+        targetChips: document.querySelectorAll(".chip-btn[data-target]"),
+        customTargetInput: document.getElementById("customTargetInput"),
+        setCustomTargetBtn: document.getElementById("setCustomTargetBtn"),
+        progressText: document.getElementById("progressText"),
+        progressPct: document.getElementById("progressPct"),
+        progressFill: document.getElementById("progressFill"),
+        goalBanner: document.getElementById("goalBanner"),
+        statTodayJaps: document.getElementById("statTodayJaps"),
+        statTodayMalas: document.getElementById("statTodayMalas"),
+        statRemaining: document.getElementById("statRemaining"),
+        statLifetimeJaps: document.getElementById("statLifetimeJaps"),
+        soundToggle: document.getElementById("soundToggle"),
+        themeToggle: document.getElementById("themeToggle"),
+        topSoundBtn: document.getElementById("topSoundBtn"),
+        topSoundIcon: document.getElementById("topSoundIcon"),
+        topSoundLabel: document.getElementById("topSoundLabel"),
+        topThemeBtn: document.getElementById("topThemeBtn"),
+        topThemeIcon: document.getElementById("topThemeIcon"),
+        topThemeLabel: document.getElementById("topThemeLabel"),
+        toast: document.getElementById("toast"),
+        resetModal: document.getElementById("resetModal"),
+        resetTodayConfirm: document.getElementById("resetTodayConfirm"),
+        resetAllConfirm: document.getElementById("resetAllConfirm"),
+        resetCancel: document.getElementById("resetCancel")
+      };
+
+      /* ======================================================================
+         4. BUILD 108 INTERACTIVE SVG BEADS IN A CIRCLE
+         ====================================================================== */
+      const beadElements = [];
+
+      function buildMalaBeads() {
+        const cx = 230;
+        const cy = 230;
+        const radius = 185;
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        // Distribute 108 beads clockwise starting right after the top Sumeru bead
+        const gapAngle = 0.085; // Small gap reserved for the Sumeru bead at top (-PI/2)
+        const startAngle = -Math.PI / 2 + gapAngle;
+        const span = Math.PI * 2 - gapAngle * 2;
+
+        for (let i = 0; i < BEADS_PER_MALA; i++) {
+          const angle = startAngle + (span * i) / (BEADS_PER_MALA - 1);
+          const x = cx + radius * Math.cos(angle);
+          const y = cy + radius * Math.sin(angle);
+
+          const circle = document.createElementNS(svgNS, "circle");
+          circle.setAttribute("cx", x.toFixed(2));
+          circle.setAttribute("cy", y.toFixed(2));
+          circle.setAttribute("r", "4.3");
+          circle.setAttribute("fill", "url(#beadPendingGrad)");
+          circle.setAttribute("stroke", "rgba(112, 40, 32, 0.25)");
+          circle.setAttribute("stroke-width", "0.6");
+          circle.classList.add("bead");
+          circle.dataset.index = String(i);
+
+          // Clicking any bead counts one jap
+          circle.addEventListener("click", () => incrementJap());
+
+          el.beadsGroup.appendChild(circle);
+          beadElements.push(circle);
+        }
+      }
+
+      /* ======================================================================
+         5. TOAST NOTIFICATION
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(message, duration = 2600) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, duration);
+      }
+
+      /* ======================================================================
+         6. RENDER UI FROM STATE
+         ====================================================================== */
+      function render() {
+        // Theme
+        document.documentElement.setAttribute("data-theme", state.darkMode ? "dark" : "light");
+        el.themeToggle.checked = state.darkMode;
+        el.topThemeIcon.textContent = state.darkMode ? "☀️" : "🪔";
+        el.topThemeLabel.textContent = state.darkMode ? "Ivory Temple" : "Dark Temple";
+
+        // Sound
+        el.soundToggle.checked = state.soundEnabled;
+        el.topSoundIcon.textContent = state.soundEnabled ? "🔔" : "🔕";
+        el.topSoundLabel.textContent = state.soundEnabled ? "Sound On" : "Muted";
+
+        // Mantra
+        el.activeMantraDisplay.textContent = state.mantra;
+        el.mantraChips.forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.mantra === state.mantra);
+        });
+
+        // Counts
+        const completedMalasToday = Math.floor(state.todayCount / BEADS_PER_MALA);
+        const currentBeadCount = state.todayCount % BEADS_PER_MALA;
+        const remainingBeads = BEADS_PER_MALA - currentBeadCount;
+
+        // Center readout & pills
+        el.centerBeadCount.textContent = String(currentBeadCount);
+        el.centerMalaBadge.textContent = `Mala #${completedMalasToday + 1}`;
+        el.pillTotalToday.textContent = String(state.todayCount);
+        el.pillMalasToday.textContent = String(completedMalasToday);
+        el.pillRemaining.textContent = String(remainingBeads);
+
+        // Undo availability
+        el.undoBtn.disabled = state.todayCount <= 0;
+
+        // Update 108 SVG beads
+        beadElements.forEach((bead, idx) => {
+          const isCompleted = idx < currentBeadCount;
+          const isActive = idx === currentBeadCount;
+
+          bead.setAttribute("fill", isCompleted ? "url(#beadDoneGrad)" : "url(#beadPendingGrad)");
+          bead.classList.toggle("active-bead", isActive);
+        });
+
+        // Progress & Target
+        const pct = Math.min(100, Math.round((state.todayCount / state.target) * 100));
+        el.progressText.textContent = `${state.todayCount} / ${state.target} जप पूर्ण`;
+        el.progressPct.textContent = `${pct}%`;
+        el.progressFill.style.width = `${pct}%`;
+        el.progressFill.parentElement.setAttribute("aria-valuenow", String(pct));
+
+        const goalMet = state.todayCount >= state.target;
+        el.progressFill.classList.toggle("goal-met", goalMet);
+        el.goalBanner.classList.toggle("visible", goalMet);
+
+        el.targetChips.forEach((chip) => {
+          chip.classList.toggle("active", Number(chip.dataset.target) === state.target);
+        });
+
+        // Statistics cards
+        el.statTodayJaps.textContent = String(state.todayCount);
+        el.statTodayMalas.textContent = String(completedMalasToday);
+        el.statRemaining.textContent = String(remainingBeads);
+        el.statLifetimeJaps.textContent = String(state.lifetimeCount);
+      }
+
+      /* ======================================================================
+         7. CORE INTERACTIONS
+         ====================================================================== */
+      function incrementJap() {
+        const prevTargetMet = state.todayCount >= state.target;
+
+        state.todayCount += 1;
+        state.lifetimeCount += 1;
+
+        // Subtle pop animation on center number
+        el.centerBeadCount.classList.remove("pop");
+        void el.centerBeadCount.offsetWidth;
+        el.centerBeadCount.classList.add("pop");
+        setTimeout(() => el.centerBeadCount.classList.remove("pop"), 150);
+
+        const completedMalaNow = state.todayCount % BEADS_PER_MALA === 0;
+        if (completedMalaNow) {
+          const totalMalas = state.todayCount / BEADS_PER_MALA;
+          playTempleBell();
+          el.malaWrapper.classList.remove("celebrating");
+          void el.malaWrapper.offsetWidth;
+          el.malaWrapper.classList.add("celebrating");
+          showToast(`🙏 माला #${totalMalas} पूर्ण! (${totalMalas * 108} जप)`, 3200);
+        } else {
+          playBeadClick();
+          if (!prevTargetMet && state.todayCount >= state.target) {
+            showToast(`✨ दैनिक लक्ष्य (${state.target}) पूर्ण हुआ!`, 3000);
+          }
+        }
+
+        saveState();
+        render();
+      }
+
+      function undoJap() {
+        if (state.todayCount <= 0) return;
+        state.todayCount -= 1;
+        if (state.lifetimeCount > 0) state.lifetimeCount -= 1;
+        saveState();
+        render();
+        showToast("Last jap undone.");
+      }
+
+      function setMantra(newMantra) {
+        const cleaned = newMantra.trim();
+        if (!cleaned) return;
+        state.mantra = cleaned;
+        el.mantraInput.value = "";
+        saveState();
+        render();
+        showToast(`मंत्र अपडेट हुआ: ${cleaned}`);
+      }
+
+      function setTarget(value) {
+        const num = parseInt(value, 10);
+        if (!Number.isFinite(num) || num < 1) {
+          showToast("Please enter a valid target number (≥ 1).");
+          return;
+        }
+        state.target = num;
+        el.customTargetInput.value = "";
+        saveState();
+        render();
+        showToast(`Target set to ${num} japs.`);
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        render();
+        if (state.soundEnabled) playBeadClick();
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        saveState();
+        render();
+      }
+
+      /* ======================================================================
+         8. EVENT LISTENERS
+         ====================================================================== */
+      el.japCountBtn.addEventListener("click", incrementJap);
+      el.undoBtn.addEventListener("click", undoJap);
+
+      // Keyboard Spacebar support (ignored while typing in inputs)
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && !el.resetModal.classList.contains("open")) {
+          e.preventDefault();
+          incrementJap();
+        }
+      });
+
+      // Mantra controls
+      el.saveMantraBtn.addEventListener("click", () => setMantra(el.mantraInput.value));
+      el.mantraInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") setMantra(el.mantraInput.value);
+      });
+      el.mantraChips.forEach((chip) => {
+        chip.addEventListener("click", () => setMantra(chip.dataset.mantra));
+      });
+
+      // Target controls
+      el.targetChips.forEach((chip) => {
+        chip.addEventListener("click", () => setTarget(chip.dataset.target));
+      });
+      el.setCustomTargetBtn.addEventListener("click", () => setTarget(el.customTargetInput.value));
+      el.customTargetInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") setTarget(el.customTargetInput.value);
+      });
+
+      // Sound & Theme toggles
+      el.soundToggle.addEventListener("change", () => {
+        state.soundEnabled = el.soundToggle.checked;
+        saveState();
+        render();
+        if (state.soundEnabled) playBeadClick();
+      });
+      el.topSoundBtn.addEventListener("click", toggleSound);
+
+      el.themeToggle.addEventListener("change", () => {
+        state.darkMode = el.themeToggle.checked;
+        saveState();
+        render();
+      });
+      el.topThemeBtn.addEventListener("click", toggleTheme);
+
+      // Reset Confirmation Modal
+      el.resetBtn.addEventListener("click", () => el.resetModal.classList.add("open"));
+      el.resetCancel.addEventListener("click", () => el.resetModal.classList.remove("open"));
+      el.resetModal.addEventListener("click", (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.remove("open");
+      });
+
+      el.resetTodayConfirm.addEventListener("click", () => {
+        state.todayCount = 0;
+        saveState();
+        render();
+        el.resetModal.classList.remove("open");
+        showToast("Today's session has been reset.");
+      });
+
+      el.resetAllConfirm.addEventListener("click", () => {
+        state.todayCount = 0;
+        state.lifetimeCount = 0;
+        saveState();
+        render();
+        el.resetModal.classList.remove("open");
+        showToast("All lifetime jap records have been cleared.");
+      });
+
+      /* ======================================================================
+         9. INITIALIZE
+         ====================================================================== */
+      buildMalaBeads();
+      render();
+    })();
+  </script>
+</body>
+</html>
