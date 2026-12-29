@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>डिजिटल जाप माला | Digital Jap Mala</title>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & CLASSIC INDIAN TEMPLE COLOR PALETTE
+       ========================================================================== */
+    :root {
+      --bg-base: #F5EBDD;
+      --bg-surface: #FBF6EE;
+      --bg-elevated: #FFFDF9;
+      --bg-pattern: rgba(112, 40, 32, 0.045);
+
+      --maroon: #702820;
+      --maroon-deep: #4E1A14;
+      --saffron: #D18A32;
+      --saffron-glow: rgba(209, 138, 50, 0.45);
+      --gold: #C9A34E;
+      --gold-light: #E8CF87;
+      --gold-dark: #9B772B;
+      --emerald: #526B4C;
+      --emerald-light: #6F8E68;
+      --brown: #38251D;
+      --brown-muted: #6C5245;
+
+      --border-ornate: rgba(201, 163, 78, 0.55);
+      --border-subtle: rgba(112, 40, 32, 0.14);
+      --shadow-soft: 0 10px 30px rgba(56, 37, 29, 0.10);
+      --shadow-card: 0 6px 20px rgba(56, 37, 29, 0.07);
+      --shadow-gold: 0 0 22px rgba(201, 163, 78, 0.35);
+
+      /* Bead colors (Light Mode) */
+      --bead-pending-1: #EFE2CD;
+      --bead-pending-2: #D5BE9A;
+      --bead-pending-3: #B5956B;
+      --bead-done-1: #F2D785;
+      --bead-done-2: #D18A32;
+      --bead-done-3: #8F4F16;
+      --bead-thread: #8C6A3D;
+
+      --font-hindi-display: 'Rozha One', 'Noto Serif Devanagari', Georgia, serif;
+      --font-hindi-body: 'Noto Serif Devanagari', Georgia, serif;
+      --font-en-display: 'Cinzel', Georgia, serif;
+      --font-en-body: 'Lora', Georgia, serif;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark Temple Night Mode */
+    [data-theme="dark"] {
+      --bg-base: #180E0C;
+      --bg-surface: #231412;
+      --bg-elevated: #2D1A17;
+      --bg-pattern: rgba(201, 163, 78, 0.045);
+
+      --maroon: #B84C3F;
+      --maroon-deep: #140908;
+      --saffron: #E5A044;
+      --saffron-glow: rgba(229, 160, 68, 0.55);
+      --gold: #D9B45A;
+      --gold-light: #F3DC98;
+      --gold-dark: #8F6D22;
+      --emerald: #6D9165;
+      --emerald-light: #89AF80;
+      --brown: #F5EBDD;
+      --brown-muted: #CBB7A3;
+
+      --border-ornate: rgba(217, 180, 90, 0.42);
+      --border-subtle: rgba(217, 180, 90, 0.16);
+      --shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.5);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-gold: 0 0 28px rgba(217, 180, 90, 0.32);
+
+      /* Bead colors (Dark Mode) */
+      --bead-pending-1: #5A3B31;
+      --bead-pending-2: #3E261F;
+      --bead-pending-3: #281611;
+      --bead-done-1: #F7E19C;
+      --bead-done-2: #D99235;
+      --bead-done-3: #7D4210;
+      --bead-thread: #9C7838;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-en-body);
+      background-color: var(--bg-base);
+      color: var(--brown);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      /* Subtle traditional lattice SVG background pattern */
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(209, 138, 50, 0.12), transparent 55%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A34E' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Decorative top temple border ribbon */
+    .temple-ribbon {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--maroon-deep), var(--maroon), var(--saffron), var(--gold-light), var(--saffron), var(--maroon), var(--maroon-deep));
+      box-shadow: 0 2px 10px rgba(112, 40, 32, 0.25);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+    }
+
+    /* Utility card with ornate temple border */
+    .temple-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-ornate);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .temple-card::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--border-subtle);
+      border-radius: calc(var(--radius-lg) - 4px);
+      pointer-events: none;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 1.15rem;
+    }
+
+    .section-heading .hi {
+      font-family: var(--font-hindi-body);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--maroon);
+      display: block;
+    }
+
+    [data-theme="dark"] .section-heading .hi {
+      color: var(--gold-light);
+    }
+
+    .section-heading .en {
+      font-family: var(--font-en-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brown-muted);
+    }
+
+    /* Ornate divider SVG wrapper */
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0.65rem auto;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+
+    .divider-line {
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* ==========================================================================
+       3. HERO HEADER
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      padding: 1.75rem 1rem 1rem;
+      position: relative;
+    }
+
+    .hero-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-en-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(56, 37, 29, 0.08);
+      transition: all var(--transition);
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--saffron);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(209, 138, 50, 0.22);
+    }
+
+    .icon-pill-btn.active {
+      background: linear-gradient(135deg, var(--maroon), #8A3329);
+      color: #FFFDF9;
+      border-color: var(--gold);
+    }
+
+    .hero-arch-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.35rem;
+      color: var(--gold);
+      filter: drop-shadow(0 2px 6px rgba(201, 163, 78, 0.35));
+    }
+
+    .hero-title-hi {
+      font-family: var(--font-hindi-display);
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      color: var(--maroon);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      text-shadow: 0 2px 12px rgba(201, 163, 78, 0.22);
+    }
+
+    [data-theme="dark"] .hero-title-hi {
+      color: var(--gold-light);
+    }
+
+    .hero-title-en {
+      font-family: var(--font-en-display);
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--saffron);
+      margin-top: 0.2rem;
+      font-weight: 600;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-hindi-body);
+      font-size: 0.92rem;
+      color: var(--brown-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* ==========================================================================
+       4. ACTIVE MANTRA BANNER
+       ========================================================================== */
+    .mantra-banner {
+      text-align: center;
+      padding: 1.15rem 1.25rem;
+      background: linear-gradient(135deg, var(--maroon-deep), var(--maroon) 52%, #823127);
+      color: #FBF3E4;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow-soft), inset 0 0 24px rgba(201, 163, 78, 0.16);
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mantra-banner::before,
+    .mantra-banner::after {
+      content: "✦";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-light);
+      opacity: 0.5;
+      font-size: 1.1rem;
+    }
+    .mantra-banner::before { left: 1rem; }
+    .mantra-banner::after { right: 1rem; }
+
+    .mantra-label {
+      font-family: var(--font-en-display);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.9;
+    }
+
+    .mantra-active-text {
+      font-family: var(--font-hindi-display);
+      font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+      color: #FFF6E3;
+      margin-top: 0.15rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    /* ==========================================================================
+       5. INTERACTIVE 108-BEAD MALA SECTION
+       ========================================================================== */
+    .mala-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 1.75rem;
+      background: radial-gradient(circle at center, rgba(209, 138, 50, 0.09) 0%, var(--bg-surface) 68%);
+    }
+
+    .mala-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #malaSvg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(56, 37, 29, 0.14));
+    }
+
+    /* Mala completion celebratory pulse */
+    .mala-wrapper.celebrating #malaSvg {
+      animation: templeBellGlow 1.3s ease-out;
+    }
+
+    @keyframes templeBellGlow {
+      0% { filter: drop-shadow(0 0 0 rgba(201, 163, 78, 0)); transform: scale(1); }
+      35% { filter: drop-shadow(0 0 28px rgba(232, 207, 135, 0.95)); transform: scale(1.025); }
+      100% { filter: drop-shadow(0 8px 16px rgba(56, 37, 29, 0.14)); transform: scale(1); }
+    }
+
+    /* SVG Bead styles */
+    .bead {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .bead.active-bead {
+      filter: drop-shadow(0 0 6px var(--saffron-glow)) drop-shadow(0 0 2px #FFF);
+      animation: activePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes activePulse {
+      0%, 100% { transform: scale(1.28); }
+      50% { transform: scale(1.42); }
+    }
+
+    /* Center readout inside the mala ring */
+    .mala-center {
+      position: absolute;
+      inset: 22%;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      background: radial-gradient(circle, var(--bg-elevated) 55%, rgba(201, 163, 78, 0.08) 100%);
+      border: 1px dashed var(--border-ornate);
+      box-shadow: inset 0 0 24px rgba(201, 163, 78, 0.1);
+      padding: 0.5rem;
+    }
+
+    .mala-center-om {
+      font-family: var(--font-hindi-display);
+      font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+      color: var(--saffron);
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    .mala-center-count {
+      font-family: var(--font-en-display);
+      font-size: clamp(2.1rem, 7vw, 3.35rem);
+      font-weight: 700;
+      color: var(--maroon);
+      line-height: 1.05;
+      margin-top: 0.15rem;
+      transition: transform 0.15s ease;
+    }
+
+    [data-theme="dark"] .mala-center-count {
+      color: var(--gold-light);
+    }
+
+    .mala-center-count.pop {
+      transform: scale(1.14);
+    }
+
+    .mala-center-sub {
+      font-family: var(--font-en-display);
+      font-size: clamp(0.75rem, 2.2vw, 0.9rem);
+      letter-spacing: 0.12em;
+      color: var(--brown-muted);
+      margin-top: 0.1rem;
+    }
+
+    .mala-center-badge {
+      margin-top: 0.45rem;
+      padding: 0.18rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: rgba(82, 107, 76, 0.14);
+      color: var(--emerald);
+      font-family: var(--font-en-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid rgba(82, 107, 76, 0.3);
+    }
+
+    /* Quick status pills below mala */
+    .quick-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      width: 100%;
+    }
+
+    .metric-pill {
+      padding: 0.38rem 0.9rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--brown-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .metric-pill strong {
+      color: var(--maroon);
+      font-family: var(--font-en-display);
+      font-size: 0.95rem;
+    }
+
+    [data-theme="dark"] .metric-pill strong {
+      color: var(--gold-light);
+    }
+
+    /* ==========================================================================
+       6. LARGE JAP COUNTER BUTTON & ACTIONS
+       ========================================================================== */
+    .counter-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .jap-btn {
+      position: relative;
+      width: min(100%, 300px);
+      padding: 1.15rem 2rem;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(135deg, #8B3126 0%, var(--maroon) 45%, #B86B21 100%);
+      color: #FFF9ED;
+      cursor: pointer;
+      box-shadow:
+        0 10px 24px rgba(112, 40, 32, 0.35),
+        0 0 0 4px rgba(201, 163, 78, 0.22),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .jap-btn:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 12px 28px rgba(112, 40, 32, 0.42),
+        0 0 0 5px rgba(201, 163, 78, 0.32),
+        inset 0 2px 6px rgba(255, 255, 255, 0.32);
+    }
+
+    .jap-btn:active {
+      transform: scale(0.96);
+      box-shadow:
+        0 4px 12px rgba(112, 40, 32, 0.38),
+        0 0 0 3px rgba(201, 163, 78, 0.35);
+    }
+
+    .jap-btn-hi {
+      display: block;
+      font-family: var(--font-hindi-display);
+      font-size: 1.65rem;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+    }
+
+    .jap-btn-en {
+      display: block;
+      font-family: var(--font-en-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-top: 0.2rem;
+    }
+
+    .secondary-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-en-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--maroon);
+      background: rgba(112, 40, 32, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline.danger {
+      color: var(--maroon);
+      border-color: rgba(112, 40, 32, 0.35);
+    }
+
+    [data-theme="dark"] .btn-outline.danger {
+      color: #F29B8E;
+      border-color: rgba(242, 155, 142, 0.35);
+    }
+
+    .keyboard-hint {
+      font-size: 0.78rem;
+      color: var(--brown-muted);
+      opacity: 0.82;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.08rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      font-family: var(--font-en-display);
+      font-size: 0.72rem;
+    }
+
+    /* ==========================================================================
+       7. PROGRESS & TARGET SYSTEM
+       ========================================================================== */
+    .target-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .chip-btn {
+      padding: 0.48rem 1.05rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-en-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--saffron);
+      background: rgba(209, 138, 50, 0.1);
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, var(--saffron), #B97220);
+      color: #FFFDF9;
+      border-color: var(--gold-dark);
+      box-shadow: 0 3px 10px rgba(209, 138, 50, 0.32);
+    }
+
+    .custom-target-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .temple-input {
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-hindi-body);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .temple-input:focus {
+      border-color: var(--saffron);
+      box-shadow: 0 0 0 3px rgba(209, 138, 50, 0.2);
+    }
+
+    .btn-primary-sm {
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, var(--emerald), #3E5339);
+      color: #FFFDF9;
+      font-family: var(--font-en-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-primary-sm:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.45rem;
+      font-size: 0.9rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-pct {
+      font-family: var(--font-en-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    [data-theme="dark"] .progress-pct {
+      color: var(--gold-light);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(112, 40, 32, 0.1);
+      border: 1px solid var(--border-ornate);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--maroon), var(--saffron), var(--gold-light));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px rgba(209, 138, 50, 0.45);
+    }
+
+    .progress-fill.goal-met {
+      background: linear-gradient(90deg, var(--emerald), var(--emerald-light), var(--gold-light));
+    }
+
+    .goal-banner {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(82, 107, 76, 0.14);
+      border: 1px solid rgba(82, 107, 76, 0.4);
+      color: var(--emerald);
+      text-align: center;
+      font-family: var(--font-hindi-body);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .goal-banner.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       8. STATISTICS GRID
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      position: relative;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .stat-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-ornate);
+    }
+
+    .stat-value {
+      font-family: var(--font-en-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      color: var(--maroon);
+      line-height: 1.15;
+    }
+
+    [data-theme="dark"] .stat-value {
+      color: var(--gold-light);
+    }
+
+    .stat-label-hi {
+      font-family: var(--font-hindi-body);
+      font-size: 0.88rem;
+      color: var(--brown);
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .stat-label-en {
+      font-family: var(--font-en-display);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brown-muted);
+    }
+
+    /* ==========================================================================
+       9. SETTINGS & MANTRA SELECTION
+       ========================================================================== */
+    .mantra-input-group {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .mantra-input-group .temple-input {
+      flex: 1 1 220px;
+    }
+
+    .mantra-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .mantra-chip {
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-hindi-body);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .mantra-chip:hover {
+      border-color: var(--maroon);
+      background: rgba(112, 40, 32, 0.06);
+    }
+
+    .mantra-chip.active {
+      background: linear-gradient(135deg, var(--maroon), #8A3329);
+      color: #FFFDF9;
+      border-color: var(--gold);
+    }
+
+    .settings-rows {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .setting-info strong {
+      display: block;
+      font-family: var(--font-hindi-body);
+      font-size: 0.98rem;
+      color: var(--brown);
+    }
+
+    .setting-info span {
+      font-size: 0.82rem;
+      color: var(--brown-muted);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(112, 40, 32, 0.22);
+      border: 1px solid var(--border-ornate);
+      border-radius: 30px;
+      transition: 0.25s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFDF9;
+      border-radius: 50%;
+      transition: 0.25s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .slider {
+      background: linear-gradient(135deg, var(--saffron), var(--maroon));
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* ==========================================================================
+       10. TOAST & CONFIRMATION MODAL
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: linear-gradient(135deg, var(--maroon-deep), var(--maroon));
+      color: #FFF7E8;
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-pill);
+      padding: 0.7rem 1.4rem;
+      font-family: var(--font-hindi-body);
+      font-size: 0.95rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 12, 10, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h3 {
+      font-family: var(--font-hindi-display);
+      font-size: 1.5rem;
+      color: var(--maroon);
+      margin-bottom: 0.35rem;
+    }
+
+    [data-theme="dark"] .modal h3 {
+      color: var(--gold-light);
+    }
+
+    .modal p {
+      font-size: 0.92rem;
+      color: var(--brown-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .modal-btn {
+      padding: 0.7rem 1.2rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ornate);
+      background: var(--bg-elevated);
+      color: var(--brown);
+      font-family: var(--font-en-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .modal-btn:hover {
+      border-color: var(--saffron);
+      background: rgba(209, 138, 50, 0.12);
+    }
+
+    .modal-btn.warn {
+      background: linear-gradient(135deg, #8F3126, var(--maroon-deep));
+      color: #FFFDF9;
+      border-color: var(--gold);
+    }
+
+    /* ==========================================================================
+       11. FOOTER
+       ========================================================================== */
+    footer {
+      text-align: center;
+      padding: 1.25rem 1rem 2rem;
+      color: var(--brown-muted);
+      font-size: 0.85rem;
+    }
+
+    footer .shanti {
+      font-family: var(--font-hindi-body);
+      font-size: 1.05rem;
+      color: var(--maroon);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    [data-theme="dark"] footer .shanti {
+      color: var(--gold-light);
+    }
+
+    @media (max-width: 480px) {
+      .temple-card {
+        padding: 1.2rem 1rem;
+      }
+      .mantra-banner::before,
+      .mantra-banner::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="temple-ribbon"></div>
+
+  <div class="container">
+    <!-- 1. HERO SECTION -->
+    <header class="hero">
+      <div class="hero-controls">
+        <button id="topSoundBtn" class="icon-pill-btn" type="button" aria-label="Toggle Sound">
+          <span id="topSoundIcon">🔔</span>
+          <span id="topSoundLabel">Sound On</span>
+        </button>
+        <button id="topThemeBtn" class="icon-pill-btn" type="button" aria-label="Toggle Dark Temple Mode">
+          <span id="topThemeIcon">🪔</span>
+          <span id="topThemeLabel">Dark Temple</span>
+        </button>
+      </div>
+
+      <!-- Ornate Temple Lotus / Kalash Emblem SVG -->
+      <svg class="hero-arch-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M32 6C28 16 20 20 20 30C20 37 25.5 42 32 42C38.5 42 44 37 44 30C44 20 36 16 32 6Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 32C16 25 22 25 26 32C24 38 18 42 12 32Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M52 32C48 25 42 25 38 32C40 38 46 42 52 32Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 46C22 44 42 44 48 46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 52C26 50.5 38 50.5 42 52" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="32" cy="28" r="4" fill="currentColor"/>
+      </svg>
+
+      <h1 class="hero-title-hi">डिजिटल जाप माला</h1>
+      <p class="hero-title-en">Digital Jap Mala</p>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span>ॐ</span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="hero-subtitle">शांति, ध्यान और भक्ति के साथ नित्य नाम जप</p>
+    </header>
+
+    <!-- 2. ACTIVE MANTRA NAME DISPLAY -->
+    <section class="mantra-banner" aria-live="polite">
+      <div class="mantra-label">Current Sacred Mantra • वर्तमान मंत्र</div>
+      <div id="activeMantraDisplay" class="mantra-active-text">ॐ नमः शिवाय</div>
+    </section>
+
+    <!-- 3 & 4. INTERACTIVE 108-BEAD MALA & LARGE COUNTER BUTTON -->
+    <main class="temple-card mala-stage">
+      <div id="malaWrapper" class="mala-wrapper">
+        <svg id="malaSvg" viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 108 Bead Jap Mala">
+          <defs>
+            <!-- Pending Bead 3D Gradient -->
+            <radialGradient id="beadPendingGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" style="stop-color: var(--bead-pending-1);" />
+              <stop offset="55%" style="stop-color: var(--bead-pending-2);" />
+              <stop offset="100%" style="stop-color: var(--bead-pending-3);" />
+            </radialGradient>
+
+            <!-- Completed Bead 3D Golden/Saffron Gradient -->
+            <radialGradient id="beadDoneGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" style="stop-color: var(--bead-done-1);" />
+              <stop offset="55%" style="stop-color: var(--bead-done-2);" />
+              <stop offset="100%" style="stop-color: var(--bead-done-3);" />
+            </radialGradient>
+
+            <!-- Sumeru (Guru) Bead Gradient -->
+            <radialGradient id="sumeruGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FCEBB6" />
+              <stop offset="48%" stop-color="#C9A34E" />
+              <stop offset="100%" stop-color="#702820" />
+            </radialGradient>
+          </defs>
+
+          <!-- Inner sacred mandala ring -->
+          <circle cx="230" cy="230" r="158" fill="none" stroke="var(--gold)" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 6" />
+          <!-- Mala thread -->
+          <circle id="malaThread" cx="230" cy="230" r="185" fill="none" stroke="var(--bead-thread)" stroke-width="2.2" stroke-opacity="0.65" />
+
+          <!-- Dynamic 108 beads inserted here by JS -->
+          <g id="beadsGroup"></g>
+
+          <!-- Sumeru (Guru) Bead at Top -->
+          <g id="sumeruBead" transform="translate(230, 45)">
+            <!-- Golden Crown / Tassel Stem -->
+            <path d="M-7 -20 L0 -32 L7 -20 Z" fill="#C9A34E" stroke="#702820" stroke-width="1" />
+            <circle cx="0" cy="-34" r="3" fill="#E8CF87" />
+            <circle cx="0" cy="-2" r="13.5" fill="url(#sumeruGrad)" stroke="#E8CF87" stroke-width="1.5" />
+            <circle cx="0" cy="-2" r="5" fill="#702820" fill-opacity="0.55" />
+          </g>
+        </svg>
+
+        <!-- Center Readout -->
+        <div class="mala-center">
+          <div class="mala-center-om">ॐ</div>
+          <div id="centerBeadCount" class="mala-center-count">0</div>
+          <div class="mala-center-sub"><span id="centerBeadDenom">/ 108</span> BEADS</div>
+          <div id="centerMalaBadge" class="mala-center-badge">Mala #1</div>
+        </div>
+      </div>
+
+      <!-- Quick Readout Pills -->
+      <div class="quick-metrics">
+        <div class="metric-pill">कुल जप / Total: <strong id="pillTotalToday">0</strong></div>
+        <div class="metric-pill">पूर्ण माला / Malas: <strong id="pillMalasToday">0</strong></div>
+        <div class="metric-pill">शेष मनके / Remaining: <strong id="pillRemaining">108</strong></div>
+      </div>
+
+      <!-- Large Tactile Jap Button & Controls -->
+      <div class="counter-actions">
+        <button id="japCountBtn" class="jap-btn" type="button">
+          <span class="jap-btn-hi">जप करें</span>
+          <span class="jap-btn-en">Tap to Count (+1)</span>
+        </button>
+
+        <div class="secondary-actions">
+          <button id="undoBtn" class="btn-outline" type="button">↩ Undo Last</button>
+          <button id="resetBtn" class="btn-outline danger" type="button">↺ Reset</button>
+        </div>
+
+        <p class="keyboard-hint">Tip: Click any bead, tap the button, or press <span class="kbd">Space</span></p>
+      </div>
+    </main>
+
+    <!-- 5. PROGRESS & TARGET SECTION -->
+    <section class="temple-card" aria-labelledby="target-heading">
+      <div class="section-heading">
+        <span id="target-heading" class="hi">दैनिक जप लक्ष्य</span>
+        <span class="en">Daily Target &amp; Progress</span>
+      </div>
+
+      <div class="target-chips">
+        <button class="chip-btn" data-target="108" type="button">108 (1 Mala)</button>
+        <button class="chip-btn" data-target="216" type="button">216 (2 Malas)</button>
+        <button class="chip-btn" data-target="1008" type="button">1008</button>
+      </div>
+
+      <div class="custom-target-row">
+        <input id="customTargetInput" class="temple-input" type="number" min="1" max="108000" placeholder="Custom target (e.g. 540)" aria-label="Custom target" />
+        <button id="setCustomTargetBtn" class="btn-primary-sm" type="button">Set Target</button>
+      </div>
+
+      <div class="progress-meta">
+        <span id="progressText">0 / 108 जप पूर्ण</span>
+        <span id="progressPct" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="goalBanner" class="goal-banner">
+        🙏 साधु! आपका आज का जप लक्ष्य पूर्ण हुआ। (Daily Target Completed!)
+      </div>
+    </section>
+
+    <!-- 6. DAILY & LIFETIME STATISTICS -->
+    <section class="temple-card" aria-labelledby="stats-heading">
+      <div class="section-heading">
+        <span id="stats-heading" class="hi">जप सांख्यिकी</span>
+        <span class="en">Daily &amp; Lifetime Statistics</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statTodayJaps" class="stat-value">0</div>
+          <div class="stat-label-hi">आज का जप</div>
+          <div class="stat-label-en">Today's Japs</div>
+        </div>
+        <div class="stat-box">
+          <div id="statTodayMalas" class="stat-value">0</div>
+          <div class="stat-label-hi">आज की माला</div>
+          <div class="stat-label-en">Today's Malas</div>
+        </div>
+        <div class="stat-box">
+          <div id="statRemaining" class="stat-value">108</div>
+          <div class="stat-label-hi">शेष मनके</div>
+          <div class="stat-label-en">Remaining Beads</div>
+        </div>
+        <div class="stat-box">
+          <div id="statLifetimeJaps" class="stat-value">0</div>
+          <div class="stat-label-hi">कुल जीवन जप</div>
+          <div class="stat-label-en">Lifetime Total</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS & MANTRA SELECTION -->
+    <section class="temple-card" aria-labelledby="settings-heading">
+      <div class="section-heading">
+        <span id="settings-heading" class="hi">मंत्र एवं सेटिंग्स</span>
+        <span class="en">Mantra &amp; Temple Settings</span>
+      </div>
+
+      <div class="mantra-input-group">
+        <input id="mantraInput" class="temple-input" type="text" maxlength="80" placeholder="अपना मंत्र या नाम लिखें (Enter your mantra)..." aria-label="Custom mantra" />
+        <button id="saveMantraBtn" class="btn-primary-sm" type="button">Apply Mantra</button>
+      </div>
+
+      <div class="mantra-chips" id="mantraPresets">
+        <button class="mantra-chip" data-mantra="ॐ नमः शिवाय" type="button">ॐ नमः शिवाय</button>
+        <button class="mantra-chip" data-mantra="हरे कृष्ण हरे राम" type="button">हरे कृष्ण हरे राम</button>
+        <button class="mantra-chip" data-mantra="ॐ श्री गणेशाय नमः" type="button">ॐ श्री गणेशाय नमः</button>
+        <button class="mantra-chip" data-mantra="राधे राधे" type="button">राधे राधे</button>
+        <button class="mantra-chip" data-mantra="गायत्री मंत्र" type="button">गायत्री मंत्र</button>
+        <button class="mantra-chip" data-mantra="ॐ नमो भगवते वासुदेवाय" type="button">ॐ नमो भगवते वासुदेवाय</button>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>ध्वनि प्रभाव / Gentle Bead &amp; Bell Sound</strong>
+            <span>Synthesized wooden bead click &amp; temple bell chime</span>
+          </div>
+          <label class="switch" aria-label="Toggle Sound">
+            <input id="soundToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>डार्क टेम्पल मोड / Dark Temple Mode</strong>
+            <span>Peaceful obsidian &amp; glowing antique gold night theme</span>
+          </div>
+          <label class="switch" aria-label="Toggle Dark Temple Mode">
+            <input id="themeToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer>
+      <div class="shanti">ॐ शान्तिः शान्तिः शान्तिः</div>
+      <p>Digital Jap Mala • All progress is saved privately on your device.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <h3 id="resetModalTitle">रीसेट पुष्टि / Reset Counter</h3>
+      <p>Choose whether to reset only today's session or clear all lifetime jap records as well.</p>
+      <div class="modal-buttons">
+        <button id="resetTodayConfirm" class="modal-btn warn" type="button">Reset Today's Session Only</button>
+        <button id="resetAllConfirm" class="modal-btn" type="button">Reset All Lifetime Data</button>
+        <button id="resetCancel" class="modal-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. CONSTANTS, STATE & LOCAL STORAGE
+         ====================================================================== */
+      const STORAGE_KEY = "digital_jap_mala_v1";
+      const BEADS_PER_MALA = 108;
+
+      const getTodayKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      };
+
+      const defaultState = {
+        date: getTodayKey(),
+        mantra: "ॐ नमः शिवाय",
+        target: 108,
+        todayCount: 0,
+        lifetimeCount: 0,
+        soundEnabled: true,
+        darkMode: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          const today = getTodayKey();
+          const state = { ...defaultState, ...parsed };
+          // Automatically roll over today's session on a new calendar day while keeping lifetimeCount
+          if (state.date !== today) {
+            state.date = today;
+            state.todayCount = 0;
+          }
+          return state;
+        } catch (err) {
+          return { ...defaultState };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      /* ======================================================================
+         2. WEB AUDIO API (NO EXTERNAL AUDIO FILES)
+         ====================================================================== */
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      // Gentle wooden bead click sound
+      function playBeadClick() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      // Soft resonant temple bell chime when completing 108 beads
+      function playTempleBell() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const freqs = [528, 1056, 1584];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+
+          const peak = idx === 0 ? 0.18 : 0.06 / idx;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.4 - idx * 0.45);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.5);
+        });
+      }
+
+      /* ======================================================================
+         3. DOM REFERENCES
+         ====================================================================== */
+      const el = {
+        beadsGroup: document.getElementById("beadsGroup"),
+        malaWrapper: document.getElementById("malaWrapper"),
+        centerBeadCount: document.getElementById("centerBeadCount"),
+        centerMalaBadge: document.getElementById("centerMalaBadge"),
+        pillTotalToday: document.getElementById("pillTotalToday"),
+        pillMalasToday: document.getElementById("pillMalasToday"),
+        pillRemaining: document.getElementById("pillRemaining"),
+        japCountBtn: document.getElementById("japCountBtn"),
+        undoBtn: document.getElementById("undoBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        activeMantraDisplay: document.getElementById("activeMantraDisplay"),
+        mantraInput: document.getElementById("mantraInput"),
+        saveMantraBtn: document.getElementById("saveMantraBtn"),
+        mantraChips: document.querySelectorAll(".mantra-chip"),
+        targetChips: document.querySelectorAll(".chip-btn[data-target]"),
+        customTargetInput: document.getElementById("customTargetInput"),
+        setCustomTargetBtn: document.getElementById("setCustomTargetBtn"),
+        progressText: document.getElementById("progressText"),
+        progressPct: document.getElementById("progressPct"),
+        progressFill: document.getElementById("progressFill"),
+        goalBanner: document.getElementById("goalBanner"),
+        statTodayJaps: document.getElementById("statTodayJaps"),
+        statTodayMalas: document.getElementById("statTodayMalas"),
+        statRemaining: document.getElementById("statRemaining"),
+        statLifetimeJaps: document.getElementById("statLifetimeJaps"),
+        soundToggle: document.getElementById("soundToggle"),
+        themeToggle: document.getElementById("themeToggle"),
+        topSoundBtn: document.getElementById("topSoundBtn"),
+        topSoundIcon: document.getElementById("topSoundIcon"),
+        topSoundLabel: document.getElementById("topSoundLabel"),
+        topThemeBtn: document.getElementById("topThemeBtn"),
+        topThemeIcon: document.getElementById("topThemeIcon"),
+        topThemeLabel: document.getElementById("topThemeLabel"),
+        toast: document.getElementById("toast"),
+        resetModal: document.getElementById("resetModal"),
+        resetTodayConfirm: document.getElementById("resetTodayConfirm"),
+        resetAllConfirm: document.getElementById("resetAllConfirm"),
+        resetCancel: document.getElementById("resetCancel")
+      };
+
+      /* ======================================================================
+         4. BUILD 108 INTERACTIVE SVG BEADS IN A CIRCLE
+         ====================================================================== */
+      const beadElements = [];
+
+      function buildMalaBeads() {
+        const cx = 230;
+        const cy = 230;
+        const radius = 185;
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        // Distribute 108 beads clockwise starting right after the top Sumeru bead
+        const gapAngle = 0.085; // Small gap reserved for the Sumeru bead at top (-PI/2)
+        const startAngle = -Math.PI / 2 + gapAngle;
+        const span = Math.PI * 2 - gapAngle * 2;
+
+        for (let i = 0; i < BEADS_PER_MALA; i++) {
+          const angle = startAngle + (span * i) / (BEADS_PER_MALA - 1);
+          const x = cx + radius * Math.cos(angle);
+          const y = cy + radius * Math.sin(angle);
+
+          const circle = document.createElementNS(svgNS, "circle");
+          circle.setAttribute("cx", x.toFixed(2));
+          circle.setAttribute("cy", y.toFixed(2));
+          circle.setAttribute("r", "4.3");
+          circle.setAttribute("fill", "url(#beadPendingGrad)");
+          circle.setAttribute("stroke", "rgba(112, 40, 32, 0.25)");
+          circle.setAttribute("stroke-width", "0.6");
+          circle.classList.add("bead");
+          circle.dataset.index = String(i);
+
+          // Clicking any bead counts one jap
+          circle.addEventListener("click", () => incrementJap());
+
+          el.beadsGroup.appendChild(circle);
+          beadElements.push(circle);
+        }
+      }
+
+      /* ======================================================================
+         5. TOAST NOTIFICATION
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(message, duration = 2600) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, duration);
+      }
+
+      /* ======================================================================
+         6. RENDER UI FROM STATE
+         ====================================================================== */
+      function render() {
+        // Theme
+        document.documentElement.setAttribute("data-theme", state.darkMode ? "dark" : "light");
+        el.themeToggle.checked = state.darkMode;
+        el.topThemeIcon.textContent = state.darkMode ? "☀️" : "🪔";
+        el.topThemeLabel.textContent = state.darkMode ? "Ivory Temple" : "Dark Temple";
+
+        // Sound
+        el.soundToggle.checked = state.soundEnabled;
+        el.topSoundIcon.textContent = state.soundEnabled ? "🔔" : "🔕";
+        el.topSoundLabel.textContent = state.soundEnabled ? "Sound On" : "Muted";
+
+        // Mantra
+        el.activeMantraDisplay.textContent = state.mantra;
+        el.mantraChips.forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.mantra === state.mantra);
+        });
+
+        // Counts
+        const completedMalasToday = Math.floor(state.todayCount / BEADS_PER_MALA);
+        const currentBeadCount = state.todayCount % BEADS_PER_MALA;
+        const remainingBeads = BEADS_PER_MALA - currentBeadCount;
+
+        // Center readout & pills
+        el.centerBeadCount.textContent = String(currentBeadCount);
+        el.centerMalaBadge.textContent = `Mala #${completedMalasToday + 1}`;
+        el.pillTotalToday.textContent = String(state.todayCount);
+        el.pillMalasToday.textContent = String(completedMalasToday);
+        el.pillRemaining.textContent = String(remainingBeads);
+
+        // Undo availability
+        el.undoBtn.disabled = state.todayCount <= 0;
+
+        // Update 108 SVG beads
+        beadElements.forEach((bead, idx) => {
+          const isCompleted = idx < currentBeadCount;
+          const isActive = idx === currentBeadCount;
+
+          bead.setAttribute("fill", isCompleted ? "url(#beadDoneGrad)" : "url(#beadPendingGrad)");
+          bead.classList.toggle("active-bead", isActive);
+        });
+
+        // Progress & Target
+        const pct = Math.min(100, Math.round((state.todayCount / state.target) * 100));
+        el.progressText.textContent = `${state.todayCount} / ${state.target} जप पूर्ण`;
+        el.progressPct.textContent = `${pct}%`;
+        el.progressFill.style.width = `${pct}%`;
+        el.progressFill.parentElement.setAttribute("aria-valuenow", String(pct));
+
+        const goalMet = state.todayCount >= state.target;
+        el.progressFill.classList.toggle("goal-met", goalMet);
+        el.goalBanner.classList.toggle("visible", goalMet);
+
+        el.targetChips.forEach((chip) => {
+          chip.classList.toggle("active", Number(chip.dataset.target) === state.target);
+        });
+
+        // Statistics cards
+        el.statTodayJaps.textContent = String(state.todayCount);
+        el.statTodayMalas.textContent = String(completedMalasToday);
+        el.statRemaining.textContent = String(remainingBeads);
+        el.statLifetimeJaps.textContent = String(state.lifetimeCount);
+      }
+
+      /* ======================================================================
+         7. CORE INTERACTIONS
+         ====================================================================== */
+      function incrementJap() {
+        const prevTargetMet = state.todayCount >= state.target;
+
+        state.todayCount += 1;
+        state.lifetimeCount += 1;
+
+        // Subtle pop animation on center number
+        el.centerBeadCount.classList.remove("pop");
+        void el.centerBeadCount.offsetWidth;
+        el.centerBeadCount.classList.add("pop");
+        setTimeout(() => el.centerBeadCount.classList.remove("pop"), 150);
+
+        const completedMalaNow = state.todayCount % BEADS_PER_MALA === 0;
+        if (completedMalaNow) {
+          const totalMalas = state.todayCount / BEADS_PER_MALA;
+          playTempleBell();
+          el.malaWrapper.classList.remove("celebrating");
+          void el.malaWrapper.offsetWidth;
+          el.malaWrapper.classList.add("celebrating");
+          showToast(`🙏 माला #${totalMalas} पूर्ण! (${totalMalas * 108} जप)`, 3200);
+        } else {
+          playBeadClick();
+          if (!prevTargetMet && state.todayCount >= state.target) {
+            showToast(`✨ दैनिक लक्ष्य (${state.target}) पूर्ण हुआ!`, 3000);
+          }
+        }
+
+        saveState();
+        render();
+      }
+
+      function undoJap() {
+        if (state.todayCount <= 0) return;
+        state.todayCount -= 1;
+        if (state.lifetimeCount > 0) state.lifetimeCount -= 1;
+        saveState();
+        render();
+        showToast("Last jap undone.");
+      }
+
+      function setMantra(newMantra) {
+        const cleaned = newMantra.trim();
+        if (!cleaned) return;
+        state.mantra = cleaned;
+        el.mantraInput.value = "";
+        saveState();
+        render();
+        showToast(`मंत्र अपडेट हुआ: ${cleaned}`);
+      }
+
+      function setTarget(value) {
+        const num = parseInt(value, 10);
+        if (!Number.isFinite(num) || num < 1) {
+          showToast("Please enter a valid target number (≥ 1).");
+          return;
+        }
+        state.target = num;
+        el.customTargetInput.value = "";
+        saveState();
+        render();
+        showToast(`Target set to ${num} japs.`);
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        render();
+        if (state.soundEnabled) playBeadClick();
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        saveState();
+        render();
+      }
+
+      /* ======================================================================
+         8. EVENT LISTENERS
+         ====================================================================== */
+      el.japCountBtn.addEventListener("click", incrementJap);
+      el.undoBtn.addEventListener("click", undoJap);
+
+      // Keyboard Spacebar support (ignored while typing in inputs)
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && !el.resetModal.classList.contains("open")) {
+          e.preventDefault();
+          incrementJap();
+        }
+      });
+
+      // Mantra controls
+      el.saveMantraBtn.addEventListener("click", () => setMantra(el.mantraInput.value));
+      el.mantraInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") setMantra(el.mantraInput.value);
+      });
+      el.mantraChips.forEach((chip) => {
+        chip.addEventListener("click", () => setMantra(chip.dataset.mantra));
+      });
+
+      // Target controls
+      el.targetChips.forEach((chip) => {
+        chip.addEventListener("click", () => setTarget(chip.dataset.target));
+      });
+      el.setCustomTargetBtn.addEventListener("click", () => setTarget(el.customTargetInput.value));
+      el.customTargetInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") setTarget(el.customTargetInput.value);
+      });
+
+      // Sound & Theme toggles
+      el.soundToggle.addEventListener("change", () => {
+        state.soundEnabled = el.soundToggle.checked;
+        saveState();
+        render();
+        if (state.soundEnabled) playBeadClick();
+      });
+      el.topSoundBtn.addEventListener("click", toggleSound);
+
+      el.themeToggle.addEventListener("change", () => {
+        state.darkMode = el.themeToggle.checked;
+        saveState();
+        render();
+      });
+      el.topThemeBtn.addEventListener("click", toggleTheme);
+
+      // Reset Confirmation Modal
+      el.resetBtn.addEventListener("click", () => el.resetModal.classList.add("open"));
+      el.resetCancel.addEventListener("click", () => el.resetModal.classList.remove("open"));
+      el.resetModal.addEventListener("click", (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.remove("open");
+      });
+
+      el.resetTodayConfirm.addEventListener("click", () => {
+        state.todayCount = 0;
+        saveState();
+        render();
+        el.resetModal.classList.remove("open");
+        showToast("Today's session has been reset.");
+      });
+
+      el.resetAllConfirm.addEventListener("click", () => {
+        state.todayCount = 0;
+        state.lifetimeCount = 0;
+        saveState();
+        render();
+        el.resetModal.classList.remove("open");
+        showToast("All lifetime jap records have been cleared.");
+      });
+
+      /* ======================================================================
+         9. INITIALIZE
+         ====================================================================== */
+      buildMalaBeads();
+      render();
+    })();
+  </script>
+</body>
+</html>
